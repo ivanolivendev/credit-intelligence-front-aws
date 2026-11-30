@@ -28,6 +28,7 @@ jobs:
       - run: python credit-intelligence-frontend-harness/cloud/tools/test_cloud.py
       - run: python credit-intelligence-frontend-harness/cloud/tools/test_evidence.py
       - run: node credit-intelligence-frontend-harness/cloud/tools/test_spa.cjs
+      - run: npx playwright install --with-deps chromium
       - run: npm run ci:quality
       - run: npm run ci:release
       - run: python credit-intelligence-frontend-harness/cloud/tools/release.py plan --release-id "$CI_RELEASE_ID" --build-dir .ci-release/browser

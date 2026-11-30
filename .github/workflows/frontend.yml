@@ -67,6 +67,7 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::526808519005:role/credit-intelligence-frontend-github-release
           aws-region: us-east-2
-          allowed-account-ids: "526808519005"
           role-duration-seconds: 1800
+      - name: Verify release account
+        run: test "$(aws sts get-caller-identity --query Account --output text)" = "526808519005"
       - run: python credit-intelligence-frontend-harness/cloud/tools/release.py publish --authorized --target infra/frontend/release-target.json --release-id "$CI_RELEASE_ID" --build-dir .ci-release/browser

@@ -1,0 +1,81 @@
+# TEMPLATE: adapt to the repo, resolve/pin ALL actions to verified full commit SHA;
+# never copy this file to .github/workflows with unresolved placeholders.
+name: Frontend CI and release
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: "true"
+      CI_RELEASE_ID: ${{ github.sha }}
+      CI_PUBLIC_CONFIG_JSON: ${{ vars.CI_PUBLIC_CONFIG_JSON }}
+    steps:
+      - uses: actions/checkout@REPLACE_WITH_VERIFIED_FULL_SHA
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@REPLACE_WITH_VERIFIED_FULL_SHA
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-python@REPLACE_WITH_VERIFIED_FULL_SHA
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: python credit-intelligence-frontend-harness/tools/test_harness.py
+      - run: python credit-intelligence-frontend-harness/cloud/tools/test_cloud.py
+      - run: python credit-intelligence-frontend-harness/cloud/tools/test_evidence.py
+      - run: node credit-intelligence-frontend-harness/cloud/tools/test_spa.cjs
+      # Implement ci:quality to run all 9 gates including the immutable production build;
+      # PR uses explicit offline config; main with deploy enabled requires real public config.
+      - run: npm run ci:quality
+      - run: python credit-intelligence-frontend-harness/cloud/tools/release.py plan --release-id "$CI_RELEASE_ID" --build-dir .ci-release/browser
+      - uses: actions/upload-artifact@REPLACE_WITH_VERIFIED_FULL_SHA
+        with:
+          name: frontend-${{ github.sha }}
+          path: .ci-release/browser/
+          if-no-files-found: error
+          retention-days: 7
+  deploy:
+    needs: quality
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CI_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: frontend-demo
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: credit-intelligence-frontend-demo
+      cancel-in-progress: false
+    env:
+      CI_RELEASE_ID: ${{ github.sha }}
+      RELEASE_TARGET_JSON: ${{ vars.CI_RELEASE_TARGET_JSON }}
+    steps:
+      - uses: actions/checkout@REPLACE_WITH_VERIFIED_FULL_SHA
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@REPLACE_WITH_VERIFIED_FULL_SHA
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@REPLACE_WITH_VERIFIED_FULL_SHA
+        with:
+          name: frontend-${{ github.sha }}
+          path: .ci-release/browser
+      - name: Validate target and artifact before AWS credentials
+        run: |
+          python -c 'import os,json,pathlib; pathlib.Path("release-target.json").write_text(json.dumps(json.loads(os.environ["RELEASE_TARGET_JSON"])))'
+          python credit-intelligence-frontend-harness/cloud/tools/release.py plan --release-id "$CI_RELEASE_ID" --build-dir .ci-release/browser
+      - uses: aws-actions/configure-aws-credentials@REPLACE_WITH_VERIFIED_FULL_SHA
+        with:
+          role-to-assume: ${{ vars.CI_RELEASE_ROLE_ARN }}
+          aws-region: ${{ vars.CI_AWS_REGION }}
+          allowed-account-ids: ${{ vars.CI_AWS_ACCOUNT_ID }}
+          role-duration-seconds: 1800
+      - name: Publish exact artifact; static smoke and automatic rollback
+        run: python credit-intelligence-frontend-harness/cloud/tools/release.py publish --authorized --target release-target.json --release-id "$CI_RELEASE_ID" --build-dir .ci-release/browser

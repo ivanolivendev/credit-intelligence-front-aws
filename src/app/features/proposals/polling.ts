@@ -1,0 +1,2 @@
+import { Observable, EMPTY, expand, takeWhile, timer, switchMap } from 'rxjs'; import { Proposal } from './proposal.types';
+export function pollProposal(load: () => Observable<Proposal>, delay = 2000): Observable<Proposal> { return load().pipe(expand((p, index) => (p.extractionStatus === 'PENDING' || p.analysisStatus === 'PENDING') ? timer(Math.min(10000, delay * (index + 1))).pipe(switchMap(load)) : EMPTY), takeWhile((p) => p.extractionStatus === 'PENDING' || p.analysisStatus === 'PENDING', true)); }

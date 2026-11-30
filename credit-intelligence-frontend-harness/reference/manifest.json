@@ -1,0 +1,13 @@
+{
+  "backend_commit": "9db815d",
+  "sha256": {
+    "reference/AUDIT.md": "3c8117cb44e90fc39e3f8aaa5b6ce7a7f31fce34d772ba91bed2512b70e01989",
+    "reference/contracts/FINANCIAL_RULES.md": "1853c9716b1bd9af4e9892d0948cfc58fe866b260c32a0cb9d712f916c3d59c4",
+    "reference/contracts/README.md": "aefcd72390fa30721f8be6447365eab027d23521bdcbb4f3613eac684221fa17",
+    "reference/contracts/openapi.browser.json": "6a3cb5b9e78dd4cf631081ac9a6b797c8bbf6eca5741defe8b94ec76e11973dc",
+    "reference/contracts/openapi.json": "ccf54966720cb44773e052bcd314667b761e5ae469d0f3a94b86141467302ae8",
+    "reference/design/SKILL.md": "653f18a9468a983fb0db0b511d0a247e4f7923e4480fc675edd72c45be579962",
+    "reference/docs/FRONTEND_API_HARDENING.md": "a7dd19cea5ee748f13273a9c62c49b4b9e6a8c911092b86e88fbbd38cd43c5bf",
+    "reference/docs/FRONTEND_HANDOFF.md": "29a36188e986a90e8e0e53e2985f1abc4f3ed982fc1f4dc315a97563b82c6196"
+  }
+}

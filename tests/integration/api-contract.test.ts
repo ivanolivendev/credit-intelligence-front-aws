@@ -1,0 +1,2 @@
+import { describe, expect, it } from 'vitest'; import { readFileSync } from 'node:fs';
+describe('browser REST surface',()=>{const spec=JSON.parse(readFileSync('credit-intelligence-frontend-harness/reference/contracts/openapi.browser.json','utf8'));it('exclui criação legada e mantém fluxo de upload',()=>{expect(spec.paths['/proposals']?.post).toBeUndefined();expect(spec.paths['/proposals/uploads']?.post).toBeDefined();expect(spec.paths['/proposals/{proposalId}/analyze']?.post).toBeDefined();});});

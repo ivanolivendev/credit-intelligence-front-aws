@@ -1,0 +1,42 @@
+# TEMPLATE; pin actions and adapt to the same protected environment + branch.
+name: Rollback frontend release
+on:
+  workflow_dispatch:
+    inputs:
+      release_id:
+        description: Existing immutable release Git SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  rollback:
+    if: github.ref == 'refs/heads/main' && vars.CI_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: frontend-demo
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: credit-intelligence-frontend-demo
+      cancel-in-progress: false
+    env:
+      RESTORE_RELEASE: ${{ inputs.release_id }}
+      RELEASE_TARGET_JSON: ${{ vars.CI_RELEASE_TARGET_JSON }}
+    steps:
+      - uses: actions/checkout@REPLACE_WITH_VERIFIED_FULL_SHA
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@REPLACE_WITH_VERIFIED_FULL_SHA
+        with:
+          python-version: "3.12"
+      - run: |
+          python -c 'import os,json,pathlib,re; assert re.fullmatch("[0-9a-f]{40}(?:[0-9a-f]{24})?",os.environ["RESTORE_RELEASE"]); pathlib.Path("release-target.json").write_text(json.dumps(json.loads(os.environ["RELEASE_TARGET_JSON"])))'
+      - uses: aws-actions/configure-aws-credentials@REPLACE_WITH_VERIFIED_FULL_SHA
+        with:
+          role-to-assume: ${{ vars.CI_RELEASE_ROLE_ARN }}
+          aws-region: ${{ vars.CI_AWS_REGION }}
+          allowed-account-ids: ${{ vars.CI_AWS_ACCOUNT_ID }}
+          role-duration-seconds: 1800
+      - run: python credit-intelligence-frontend-harness/cloud/tools/release.py rollback --authorized --target release-target.json --release-id "$RESTORE_RELEASE"

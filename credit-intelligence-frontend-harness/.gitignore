@@ -1,0 +1,9 @@
+.local/
+__pycache__/
+*.pyc
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+plan.private.json
+release-target.json

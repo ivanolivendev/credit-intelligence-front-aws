@@ -1,0 +1,43 @@
+{
+  "name": "credit-intelligence-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "ng serve --port 4200",
+    "build": "ng build",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "lint": "eslint .",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:contract": "vitest run tests/contract",
+    "test:e2e": "playwright test",
+    "test:a11y": "playwright test -c playwright.a11y.config.ts",
+    "security:check": "node scripts/security-check.mjs",
+    "ci:quality": "npm run build && npm run typecheck && npm run lint && npm run test:unit && npm run test:integration && npm run test:contract && npm run test:e2e && npm run test:a11y && npm run security:check"
+    ,"ci:release": "node scripts/prepare-release.mjs"
+  },
+  "dependencies": {
+    "@angular/common": "22.3.0",
+    "@angular/compiler": "22.3.0",
+    "@angular/core": "22.3.0",
+    "@angular/platform-browser": "22.3.0",
+    "@angular/router": "22.3.0",
+    "rxjs": "7.8.2",
+    "oidc-client-ts": "3.5.0",
+    "tslib": "2.8.1",
+    "zone.js": "0.16.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.10.1",
+    "@typescript-eslint/eslint-plugin": "8.74.0",
+    "@typescript-eslint/parser": "8.74.0",
+    "axe-core": "4.11.0",
+    "eslint": "9.39.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

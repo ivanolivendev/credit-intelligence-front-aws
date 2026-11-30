@@ -1,0 +1,3 @@
+import { test, expect } from '@playwright/test'; import { readFileSync } from 'node:fs';
+const axeSource=readFileSync('node_modules/axe-core/axe.min.js','utf8');
+test('lista sintética não tem violações axe críticas',async({page})=>{await page.route('**/proposals?page=0&size=20',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({items:[],page:0,size:20,totalElements:0,totalPages:0})}));await page.goto('/proposals');await page.addScriptTag({content:axeSource});const violations=await page.evaluate(async()=>{const result=await (window as unknown as {axe:{run:()=>Promise<{violations:{impact:string|null}[]}>}}).axe.run();return result.violations.filter((v)=>v.impact==='critical'||v.impact==='serious');});expect(violations).toEqual([]);});

@@ -1,0 +1,11 @@
+# Values below are placeholders except the public backend origins from handoff V2.
+# Replace all placeholders after discovering exact resources/owner/region in the destination.
+region = "us-east-2"
+name = "ci-frontend-demo"
+bucket_name = "REPLACE-WITH-DEDICATED-BUCKET"
+github_oidc_provider_arn = "REPLACE-WITH-EXISTING-OIDC-PROVIDER-ARN"
+github_oidc_subject = "repo:REPLACE-OWNER/REPLACE-REPO:environment:frontend-demo"
+api_origin = "https://u0wm6bal2a.execute-api.us-east-2.amazonaws.com"
+cognito_hosted_origin = "https://credit-intelligence-526808519005-us-east-2.auth.us-east-2.amazoncognito.com"
+cognito_issuer_origin = "https://cognito-idp.us-east-2.amazonaws.com"
+upload_origins = ["https://replace-with-real-upload-bucket.s3.us-east-2.amazonaws.com"]

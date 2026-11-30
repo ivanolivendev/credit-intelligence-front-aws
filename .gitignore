@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.local/
+.angular/
+**/.local/
+.ci-release/
+infra/frontend/terraform.tfvars
+infra/frontend/terraform.tfstate*
+infra/frontend/*.tfplan
+infra/frontend/plan.private.json
+infra/frontend/.terraform/

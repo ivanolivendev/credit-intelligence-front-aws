@@ -1,0 +1,14 @@
+{
+  "evidence_dir": "docs/frontend-quality",
+  "gates": {
+    "build": {"cwd": ".", "argv": ["npm", "run", "build"], "timeout_seconds": 600},
+    "typecheck": {"cwd": ".", "argv": ["npm", "run", "typecheck"], "timeout_seconds": 300},
+    "lint": {"cwd": ".", "argv": ["npm", "run", "lint"], "timeout_seconds": 300},
+    "unit": {"cwd": ".", "argv": ["npm", "run", "test:unit"], "timeout_seconds": 600},
+    "integration": {"cwd": ".", "argv": ["npm", "run", "test:integration"], "timeout_seconds": 600},
+    "contract": {"cwd": ".", "argv": ["npm", "run", "test:contract"], "timeout_seconds": 300},
+    "e2e": {"cwd": ".", "argv": ["npm", "run", "test:e2e"], "timeout_seconds": 900},
+    "a11y": {"cwd": ".", "argv": ["npm", "run", "test:a11y"], "timeout_seconds": 600},
+    "security": {"cwd": ".", "argv": ["npm", "run", "security:check"], "timeout_seconds": 600}
+  }
+}

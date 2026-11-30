@@ -1,0 +1,2 @@
+import { describe, expect, it } from 'vitest'; import { readFileSync } from 'node:fs';
+describe('contrato V2 preservado',()=>{it('usa somente nove operações browser aprovadas',()=>{const spec=JSON.parse(readFileSync('credit-intelligence-frontend-harness/reference/contracts/openapi.browser.json','utf8'));const operations=Object.values(spec.paths).flatMap((path)=>Object.keys(path as object));expect(operations).toHaveLength(9);expect(spec.openapi).toMatch(/^3\.1/);});});

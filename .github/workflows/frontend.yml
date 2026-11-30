@@ -1,0 +1,71 @@
+name: Frontend quality and release
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CI_RELEASE_ID: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 26
+          cache: npm
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: python credit-intelligence-frontend-harness/tools/test_harness.py
+      - run: python credit-intelligence-frontend-harness/tools/harness.py verify
+      - run: python credit-intelligence-frontend-harness/cloud/tools/test_cloud.py
+      - run: python credit-intelligence-frontend-harness/cloud/tools/test_evidence.py
+      - run: node credit-intelligence-frontend-harness/cloud/tools/test_spa.cjs
+      - run: npm run ci:quality
+      - run: npm run ci:release
+      - run: python credit-intelligence-frontend-harness/cloud/tools/release.py plan --release-id "$CI_RELEASE_ID" --build-dir .ci-release/browser
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frontend-${{ github.sha }}
+          path: .ci-release/browser/
+          if-no-files-found: error
+          retention-days: 7
+  deploy:
+    needs: quality
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: frontend-demo
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: credit-intelligence-frontend-demo
+      cancel-in-progress: false
+    env:
+      CI_RELEASE_ID: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: frontend-${{ github.sha }}
+          path: .ci-release/browser
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a
+        with:
+          role-to-assume: arn:aws:iam::526808519005:role/credit-intelligence-frontend-github-release
+          aws-region: us-east-2
+          allowed-account-ids: "526808519005"
+          role-duration-seconds: 1800
+      - run: python credit-intelligence-frontend-harness/cloud/tools/release.py publish --authorized --target infra/frontend/release-target.json --release-id "$CI_RELEASE_ID" --build-dir .ci-release/browser
